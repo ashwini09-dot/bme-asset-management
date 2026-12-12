@@ -1,0 +1,210 @@
+/* ============================================================
+   style.css - colours, layout and look of the whole page
+   ============================================================ */
+
+
+/* ---------- 1. COLOURS ----------
+   Each colour has a name. The rest of the file uses the names,
+   so changing a colour here changes it everywhere. */
+:root {
+  --bg:   #f6f7f9;   /* page background */
+  --card: #ffffff;   /* tables, pop-ups, boxes */
+  --tx:   #1d2330;   /* normal text */
+  --mut:  #667085;   /* grey, softer text */
+  --bd:   #dde1e8;   /* thin borders */
+  --pri:  #0f6e56;   /* main green (buttons) */
+  --prit: #ffffff;   /* text on the green buttons */
+  --bad:  #b42318;   /* red: errors, overdue, failed */
+  --ok:   #067647;   /* green: good */
+  --warn: #b54708;   /* orange: in progress */
+}
+
+/* If the computer is set to dark mode, use these colours instead */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg:   #14171c;
+    --card: #1d2128;
+    --tx:   #e8eaee;
+    --mut:  #98a2b3;
+    --bd:   #2f3541;
+    --pri:  #3fb994;
+    --prit: #0b1511;
+    --bad:  #f97066;
+    --ok:   #47cd89;
+    --warn: #fdb022;
+  }
+}
+
+
+/* ---------- 2. THE PAGE ---------- */
+* { box-sizing: border-box; }          /* sizes include padding, so boxes fit */
+
+body {
+  margin: 0;
+  font: 14px/1.45 system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--tx);
+}
+
+header {                               /* the top bar */
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 16px;
+  background: var(--card);
+  border-bottom: 1px solid var(--bd);
+}
+header h1 { font-size: 16px; margin: 0; flex: 1; }
+
+nav {                                  /* the row of tab buttons */
+  display: flex;
+  gap: 6px;
+  padding: 10px 16px;
+  flex-wrap: wrap;
+}
+
+main { padding: 0 16px 40px; }
+
+
+/* ---------- 3. BUTTONS ---------- */
+button {
+  font: inherit;
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--pri);
+  background: var(--pri);              /* filled green */
+  color: var(--prit);
+  cursor: pointer;
+}
+button.sec {                           /* outlined, quieter button */
+  background: transparent;
+  color: var(--tx);
+  border-color: var(--bd);
+}
+button.on {                            /* the open tab */
+  background: var(--pri);
+  color: var(--prit);
+  border-color: var(--pri);
+}
+button.sm { padding: 2px 8px; font-size: 12px; }   /* small button inside tables */
+
+
+/* ---------- 4. INPUT BOXES ---------- */
+input, select, textarea {
+  font: inherit;
+  padding: 6px 8px;
+  border: 1px solid var(--bd);
+  border-radius: 6px;
+  background: var(--card);
+  color: var(--tx);
+  max-width: 100%;
+}
+
+label {
+  display: block;
+  font-size: 12px;
+  color: var(--mut);
+  margin: 8px 0 2px;
+}
+
+
+/* ---------- 5. FILTER BAR AND TABLES ---------- */
+.bar {                                 /* a row of filters and buttons */
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin: 8px 0;
+}
+.bar .sp { flex: 1; }                  /* an invisible spacer: pushes the next item to the right */
+
+.wrap {                                /* the frame around a table; scrolls sideways if wide */
+  overflow-x: auto;
+  background: var(--card);
+  border: 1px solid var(--bd);
+  border-radius: 8px;
+}
+
+table { border-collapse: collapse; width: 100%; }
+
+th, td {
+  padding: 7px 10px;
+  text-align: left;
+  border-bottom: 1px solid var(--bd);
+  white-space: nowrap;                 /* keep each cell on one line */
+}
+th { font-size: 12px; color: var(--mut); font-weight: 600; }
+td.wrapt { white-space: normal; min-width: 160px; }  /* long text, such as a problem description, may wrap */
+
+
+/* ---------- 6. STATUS LABELS (pills) ---------- */
+.pill {
+  padding: 1px 8px;
+  border-radius: 99px;
+  border: 1px solid var(--bd);
+  font-size: 12px;
+}
+/* The pill also gets the status as a class, which sets the text colour */
+.working, .closed, .pass { color: var(--ok); }
+.under_repair, .open, .fail, .late { color: var(--bad); }
+.assigned, .in_progress, .waiting_parts { color: var(--warn); }
+
+
+/* ---------- 7. LOGIN CARD AND POP-UP WINDOWS ---------- */
+.card {                                /* the login box */
+  max-width: 340px;
+  margin: 12vh auto;
+  padding: 20px;
+  background: var(--card);
+  border: 1px solid var(--bd);
+  border-radius: 10px;
+}
+.card input, dialog input, dialog select, dialog textarea { width: 100%; }
+
+dialog {                               /* the pop-up window */
+  border: 1px solid var(--bd);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--tx);
+  width: min(620px, 94vw);
+  max-height: 90vh;
+}
+dialog::backdrop { background: #0008; }   /* the dimmed area behind it */
+
+.row { display: flex; gap: 8px; }
+.end { justify-content: flex-end; margin-top: 12px; }   /* pushes the buttons to the right */
+
+
+/* ---------- 8. SMALL PIECES ---------- */
+.err { color: var(--bad); margin: 8px 0 0; }     /* red error text */
+.mut { color: var(--mut); }                      /* grey text */
+.sec-h { margin: 14px 0 4px; font-weight: 600; } /* a heading inside a pop-up */
+
+.item { padding: 6px 0; border-bottom: 1px solid var(--bd); }   /* one checklist line */
+.item .row { align-items: center; flex-wrap: wrap; }
+.item .r { margin-left: auto; }                                 /* pass / fail / na on the right */
+.item input[type=text] { margin-top: 4px; }
+
+.badge {                                         /* the red number on the Notifications button */
+  background: var(--bad);
+  color: #fff;
+  border-radius: 99px;
+  padding: 0 6px;
+  font-size: 11px;
+  margin-left: 4px;
+}
+
+#toast {                                         /* the small message at the bottom */
+  position: fixed;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--tx);
+  color: var(--bg);
+  padding: 8px 16px;
+  border-radius: 8px;
+  display: none;                                 /* hidden until a message is shown */
+  z-index: 99;
+  max-width: 90vw;
+}
