@@ -9,7 +9,7 @@ from fastapi.staticfiles import StaticFiles
 
 from app.routers import (
     auth, checklists, complaints, duty, equipment, lookups,
-    maintenance, notifications, overview, vendors,
+    maintenance, notifications, overview, vendors,users
 )
 app = FastAPI(title="BME Asset Management")
 app.include_router(equipment.router)
@@ -22,6 +22,7 @@ app.include_router(notifications.router)
 app.include_router(checklists.router)
 app.include_router(maintenance.router)
 app.include_router(vendors.router)
+app.include_router(users.router)
 
 @app.get("/health")
 def health(db: Session = Depends(get_db)):

@@ -28,7 +28,39 @@ const TABS = [
   ['Suppliers',   viewVend],
 ];
 
+// The "Request access" form. It does NOT create a working account.
+// A manager has to approve the request first.
+// The "Create account" form. The account stays locked until a manager approves it.
+async function openSignupForm() {
+  const options = await api('/auth/signup-options');
 
+  const nameBox = h('input', { required: true, minlength: 2 });
+  const emailBox = h('input', { type: 'email', required: true });
+  const passwordBox = h('input', { type: 'password', required: true, minlength: 8, autocomplete: 'new-password' });
+  const centreDropdown = sel(options.centres.map(c => [c.id, c.name]));
+  const departmentDropdown = sel(options.departments.map(d => [d.id, d.name]));
+
+  async function submit() {
+    const answer = await send('POST', '/auth/signup', {
+      full_name: nameBox.value,
+      email: emailBox.value,
+      password: passwordBox.value,
+      centre_id: Number(centreDropdown.value),
+      department_id: Number(departmentDropdown.value),
+    });
+    toast(answer.message);
+  }
+
+  const form = h('div', {},
+    h('p', { class: 'mut' }, 'After you create your account, a manager must approve it before you can log in. The password needs 8 or more characters, with letters and numbers.'),
+    fld('Full name', nameBox),
+    fld('Email', emailBox),
+    fld('Password', passwordBox),
+    fld('Centre', centreDropdown),
+    fld('Department', departmentDropdown)
+  );
+  modal('Create account', form, 'Create account', submit);
+}
 /* ================================================================
    2. THE LOGIN FORM
    ================================================================ */
@@ -62,7 +94,9 @@ function showLogin(message) {
       fld('Email', emailBox),
       fld('Password', passwordBox),
       errorLine,
-      h('div', { class: 'row end' }, h('button', {}, 'Log in'))
+      h('div', { class: 'row end' },
+       h('button', { type: 'button', class: 'sec', onclick: openSignupForm }, 'Create account'),
+       h('button', {}, 'Log in'))
     )
   );
 }

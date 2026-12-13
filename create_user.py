@@ -1,5 +1,5 @@
 from getpass import getpass
-
+from datetime import datetime, timezone
 from sqlalchemy import select
 
 from app.core.security import hash_password
@@ -50,6 +50,7 @@ def main():
             password_hash=hash_password(password),
             role=role,
             centre_id=centre_id,
+            approved_at=datetime.now(timezone.utc),
         ))
         db.commit()
         print(f"{role.value} created: {email}")
