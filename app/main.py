@@ -32,4 +32,11 @@ def health(db: Session = Depends(get_db)):
 
 
 STATIC = Path(__file__).resolve().parent.parent / "static"
+
+from fastapi.responses import RedirectResponse
+
+
+@app.get("/", include_in_schema=False)
+def home():
+    return RedirectResponse("/ui/")
 app.mount("/ui", StaticFiles(directory=STATIC, html=True), name="ui")
