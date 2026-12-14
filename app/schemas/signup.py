@@ -54,6 +54,7 @@ class PendingOut(BaseModel):
     full_name: str
     email: str
     signup_note: str | None
+    centre_id: int | None
     created_at: str
 
 

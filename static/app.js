@@ -118,6 +118,10 @@ async function boot() {
     showLogin(problem.message);
     return;
   }
+    // The Users tab is only for the HOD and admin
+  if (HOD.includes(me.role) && !TABS.some(tabInfo => tabInfo[0] === 'Users')) {
+    TABS.push(['Users', viewUsers]);
+  }
 
   bell = h('button', { class: 'sec', onclick: showNotifications }, 'Notifications');
   dutyButton = h('button', { class: 'sec', onclick: toggleDuty }, '');

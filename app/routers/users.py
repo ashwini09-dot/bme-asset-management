@@ -32,8 +32,8 @@ def pending_requests(user: User = Depends(APPROVERS), db: Session = Depends(get_
     ).all()
     return [
         PendingOut(
-            id=r.id, full_name=r.full_name, email=r.email,
-            signup_note=r.signup_note, created_at=r.created_at.isoformat(),
+            id=r.id, full_name=r.full_name, email=r.email, signup_note=r.signup_note,
+            centre_id=r.centre_id, created_at=r.created_at.isoformat(),
         )
         for r in rows
     ]
