@@ -90,4 +90,3 @@ async function viewUsers(box) {
   );
   await loadRequests();
 }
-
