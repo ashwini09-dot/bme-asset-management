@@ -111,3 +111,6 @@ def signup(data: SignupIn, db: Session = Depends(get_db)):
     except IntegrityError:           # two identical requests at the same instant
         db.rollback()
     return SIGNUP_REPLY
+@router.get("/me", response_model=UserOut)
+def read_me(user: User = Depends(get_current_user)):
+    return user
