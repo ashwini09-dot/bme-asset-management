@@ -49,7 +49,7 @@ def login(
 
 @router.get("/signup-options")
 def signup_options(db: Session = Depends(get_db)):
-    """The centre and department lists for the sign-up form. Public: it shows names only."""
+    """The centre and department lists for the sign-up form. Public: names only."""
     centres = db.scalars(select(Centre).where(Centre.is_active).order_by(Centre.name)).all()
     departments = db.scalars(select(Department).order_by(Department.name)).all()
     return {
@@ -111,6 +111,8 @@ def signup(data: SignupIn, db: Session = Depends(get_db)):
     except IntegrityError:           # two identical requests at the same instant
         db.rollback()
     return SIGNUP_REPLY
+
+
 @router.get("/me", response_model=UserOut)
 def read_me(user: User = Depends(get_current_user)):
     return user
