@@ -33,6 +33,39 @@ const TABS = [
    2. THE LOGIN FORM
    ================================================================ */
 
+// The "Create account" form. The account stays locked until a manager approves it.
+async function openSignupForm() {
+  const options = await api('/auth/signup-options');
+
+  const nameBox = h('input', { required: true, minlength: 2 });
+  const emailBox = h('input', { type: 'email', required: true });
+  const passwordBox = h('input', { type: 'password', required: true, minlength: 8, autocomplete: 'new-password' });
+  const centreDropdown = sel(options.centres.map(centre => [centre.id, centre.name]));
+  const departmentDropdown = sel(options.departments.map(department => [department.id, department.name]));
+
+  async function submit() {
+    const answer = await send('POST', '/auth/signup', {
+      full_name: nameBox.value,
+      email: emailBox.value,
+      password: passwordBox.value,
+      centre_id: Number(centreDropdown.value),
+      department_id: Number(departmentDropdown.value),
+    });
+    toast(answer.message);
+  }
+
+  const form = h('div', {},
+    h('p', { class: 'mut' }, 'After you create your account, a manager must approve it before you can log in. The password needs 8 or more characters, with letters and numbers.'),
+    fld('Full name', nameBox),
+    fld('Email', emailBox),
+    fld('Password', passwordBox),
+    fld('Centre', centreDropdown),
+    fld('Department', departmentDropdown)
+  );
+  modal('Create account', form, 'Create account', submit);
+}
+
+
 function showLogin(message) {
   const emailBox = h('input', { type: 'email', required: true, autocomplete: 'username' });
   const passwordBox = h('input', { type: 'password', required: true, autocomplete: 'current-password' });
@@ -62,7 +95,10 @@ function showLogin(message) {
       fld('Email', emailBox),
       fld('Password', passwordBox),
       errorLine,
-      h('div', { class: 'row end' }, h('button', {}, 'Log in'))
+      h('div', { class: 'row end' },
+        h('button', { type: 'button', class: 'sec', onclick: () => openSignupForm().catch(problem => toast(problem.message)) }, 'Create account'),
+        h('button', {}, 'Log in')
+      )
     )
   );
 }
@@ -88,6 +124,12 @@ async function boot() {
   // The Users tab is only for the HOD and admin
   if (HOD.includes(me.role) && !TABS.some(tabInfo => tabInfo[0] === 'Users')) {
     TABS.push(['Users', viewUsers]);
+  }
+
+  // Ward staff only see the Complaints tab
+  if (me.role === 'department_user') {
+    TABS.splice(0, TABS.length, ['Complaints', viewComp]);
+    tab = 0;
   }
 
   bell = h('button', { class: 'sec', onclick: showNotifications }, 'Notifications');
@@ -199,8 +241,12 @@ async function toggleDuty() {
     await api('/duty/' + (duty ? 'off' : 'on'), { method: 'POST' });
     loadDuty();
   } catch (problem) {
-    toast(problem.message);
+    toggleDutyError(problem);
   }
+}
+
+function toggleDutyError(problem) {
+  toast(problem.message);
 }
 
 

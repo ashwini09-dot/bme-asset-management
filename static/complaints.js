@@ -188,9 +188,9 @@ async function viewComp(box) {
   /* ---------- 6. Raise a new complaint ---------- */
 
   async function openRaiseForm() {
-    const devices = await api('/equipment?limit=200');
+    const devices = await api('/equipment/lookup');
 
-    const deviceDropdown = sel(devices.map(device => [device.id, `${device.asset_tag} - ${device.type.name}`]));
+    const deviceDropdown = sel(devices.map(device => [device.id, `${device.asset_tag} - ${device.type_name}`]));
     const priorityDropdown = sel([['low', 'low'], ['medium', 'medium'], ['high', 'high'], ['urgent', 'urgent']], 'medium');
     const problemBox = h('textarea', { required: true, minlength: 5 });
 
