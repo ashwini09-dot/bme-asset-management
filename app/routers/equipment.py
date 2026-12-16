@@ -1,10 +1,11 @@
 from fastapi import APIRouter, Depends, HTTPException, Query
+from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, joinedload
 
 from app.core.audit import jsonable, log_change
-from app.core.deps import get_current_user, require_roles, user_centre_scope
+from app.core.deps import get_current_user, require_roles, staff_only, user_centre_scope
 from app.database import get_db
 from app.models import AuditLog, Centre, Department, Equipment, EquipmentType, User, Vendor
 from app.models.enums import EquipmentStatus, UserRole
@@ -43,7 +44,16 @@ def reload(db: Session, equipment_id: int) -> Equipment:
     return db.scalars(stmt).one()
 
 
-@router.get("", response_model=list[EquipmentOut])
+class DeviceChoice(BaseModel):
+    id: int
+    asset_tag: str
+    type_name: str
+    department_name: str
+
+
+# ---- Fixed paths come FIRST. "/lookup" must be above "/{equipment_id}". ----
+
+@router.get("", response_model=list[EquipmentOut], dependencies=[Depends(staff_only)])
 def list_equipment(
     skip: int = 0,
     limit: int = Query(50, le=200),
@@ -60,7 +70,35 @@ def list_equipment(
     return db.scalars(stmt).all()
 
 
-@router.get("/{equipment_id}", response_model=EquipmentOut)
+@router.get("/lookup", response_model=list[DeviceChoice])
+def device_choices(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    """A short list of devices for the 'raise complaint' dropdown. No costs or suppliers."""
+    stmt = (
+        select(Equipment)
+        .options(joinedload(Equipment.type), joinedload(Equipment.department))
+        .where(Equipment.is_active, Equipment.status != EquipmentStatus.condemned)
+    )
+    scope = user_centre_scope(user)
+    if scope is not None:
+        stmt = stmt.where(Equipment.centre_id == scope)
+    if user.role == UserRole.department_user and user.department_id is not None:
+        stmt = stmt.where(Equipment.department_id == user.department_id)
+
+    devices = db.scalars(stmt.order_by(Equipment.asset_tag).limit(500)).all()
+    return [
+        DeviceChoice(
+            id=d.id,
+            asset_tag=d.asset_tag,
+            type_name=d.type.name,
+            department_name=d.department.name,
+        )
+        for d in devices
+    ]
+
+
+# ---- Paths with a device number come AFTER the fixed ones ----
+
+@router.get("/{equipment_id}", response_model=EquipmentOut, dependencies=[Depends(staff_only)])
 def get_equipment(
     equipment_id: int,
     user: User = Depends(get_current_user),
@@ -200,7 +238,11 @@ def update_equipment(
     return reload(db, item.id)
 
 
-@router.get("/{equipment_id}/history", response_model=list[HistoryOut])
+@router.get(
+    "/{equipment_id}/history",
+    response_model=list[HistoryOut],
+    dependencies=[Depends(staff_only)],
+)
 def equipment_history(
     equipment_id: int,
     user: User = Depends(get_current_user),

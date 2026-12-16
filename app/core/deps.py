@@ -51,3 +51,8 @@ def user_centre_scope(user: User) -> int | None:
     if user.centre_id is None:
         raise HTTPException(403, "Your account has no branch assigned. Ask the admin.")
     return user.centre_id
+def staff_only(user: User = Depends(get_current_user)) -> User:
+    """Blocks ward staff (department_user). BME staff, HOD and admin pass."""
+    if user.role == UserRole.department_user:
+        raise HTTPException(403, "This section is not available for your role")
+    return user
